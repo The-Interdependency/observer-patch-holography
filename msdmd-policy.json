@@ -1,0 +1,62 @@
+{
+  "schema": "oph.msdmd.policy/v1",
+  "repository": "The-Interdependency/observer-patch-holography",
+  "profile": "native-source-inventory-v1",
+  "baseline_commit": "6cab30e472121e85ba9485bcc235161bc460bfdd",
+  "inputs": "Git-index paths with current worktree bytes; generated output paths excluded from input digest",
+  "generated": [
+    "observer-patch-holography_msdmd.json",
+    "observer-patch-holography_msdmd.ts",
+    "docs/MSDMD_STATUS.md",
+    "llms.txt",
+    "msdmd-receipt.json"
+  ],
+  "max_parse_bytes": 16777216,
+  "required_paths": {
+    "README.md": "markdown",
+    "AGENTS.md": "markdown",
+    "REPRODUCE.md": "markdown",
+    "docs/AXIOM_REFERENCE.md": "markdown",
+    "claims/claim_registry.yaml": "json",
+    "claims/axiom_registry.yaml": "yaml",
+    "claims/physical_identification_registry.json": "json",
+    "requirements.txt": "requirements",
+    "pytest.ini": "ini",
+    "Lean/lake-manifest.json": "json",
+    "Lean/lean-toolchain": "text",
+    "Lean/lakefile.lean": "lean-outline",
+    "tools/msdmd_native/plan.json": "json"
+  },
+  "required_globs": [
+    ".github/workflows/*.yml",
+    "tools/msdmd_native/*.py",
+    "tools/collect_msdmd.py",
+    "tools/test_msdmd_native.py"
+  ],
+  "ratio_scope": [
+    "tools/msdmd_native/*.py",
+    "tools/collect_msdmd.py",
+    "tools/test_msdmd_native.py"
+  ],
+  "optional_unknowns": [
+    {
+      "kind": "ownership",
+      "reason": "hmmm: review/operational stewardship is not explicitly assigned; owner_paper is a source-paper relation."
+    },
+    {
+      "kind": "semantic-mappings",
+      "reason": "hmmm: Lean elaboration, TeX/BibTeX semantic extraction, dynamic Python behavior, full test-obligation linkage, and inferred cross-format equivalence are outside this native profile."
+    },
+    {
+      "kind": "legacy-ratios",
+      "reason": "Existing scientific Python modules retain their byte identity. Their missing seals are adoption observations, not missing native metadata."
+    }
+  ],
+  "dialects": {
+    "code/particles/runs/flavor/k1_carrier_readout_survey.json": {
+      "reader": "python-json",
+      "owner": "code/particles/flavor/run_k1_carrier_readout_survey.py",
+      "reason": "Owning writer uses json.dumps with the Python default non-finite-number extension; preserve original bytes and native token pointers."
+    }
+  }
+}

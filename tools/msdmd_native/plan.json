@@ -1,0 +1,44 @@
+{
+  "schema": "oph.msdmd.module-plan/v1",
+  "module_name": "OPH native MSDMD adapter",
+  "module_kind": "adapter",
+  "summary": "Collect source-owned metadata and expose its provenance, coverage, limits, and freshness without executing scientific inputs.",
+  "owner": "hmmm: ongoing adapter stewardship has not been assigned",
+  "public_surface": [
+    "python tools/collect_msdmd.py --write",
+    "python tools/collect_msdmd.py --check",
+    "observer-patch-holography_msdmd.ts"
+  ],
+  "internal_surface": [
+    "inventory",
+    "readers",
+    "blocks",
+    "collection",
+    "publication"
+  ],
+  "auth_boundary": "none",
+  "storage_boundary": "write",
+  "network_boundary": "none",
+  "user_data_boundary": "none",
+  "admin_only": false,
+  "boundaries": {
+    "read": "Git-index paths only; inspect worktree bytes, reject symlinks and traversal; never import inspected modules, execute configuration, or dereference URLs.",
+    "write": "The five generated paths declared by msdmd-policy.json, only with --write; source and scientific receipts remain source-owned.",
+    "disclosure": "Publish metadata addresses and immutable raw references rather than copying arbitrary source values; no untracked credentials or private reports are scanned."
+  },
+  "tests": [
+    "tools/test_msdmd_native.py"
+  ],
+  "rollout": "Add an independent read-only CI check on every PR and main push; generated outputs are committed with their owning source edits.",
+  "rollback": "Revert this adapter, its generated outputs, and its dedicated workflow together. The existing scientific workflows and inputs remain independently usable.",
+  "files": {
+    "tools/collect_msdmd.py": "CLI and explicit generation boundary",
+    "tools/msdmd_native/inventory.py": "Exact tracked-source identities and input closure",
+    "tools/msdmd_native/readers.py": "Native syntax readers with immutable raw references",
+    "tools/msdmd_native/blocks.py": "Canonical supplemental parsing and qualified obligation linkage",
+    "tools/msdmd_native/collection.py": "Policy evaluation and versioned native collection",
+    "tools/msdmd_native/publication.py": "Collection-only status, instructions, TypeScript entry, and freshness receipt",
+    "tools/test_msdmd_native.py": "Native-only, adverse-input, evidence, and freshness witnesses",
+    "tools/msdmd_native/collection.schema.json": "Versioned native collection schema; separate from legacy block-only format"
+  }
+}

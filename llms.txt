@@ -1,0 +1,24 @@
+# LLM instructions for Observer Patch Holography
+
+Generated from native source references; owning sources govern meaning.
+
+## Project overview
+
+Read [README.md](README.md) (SHA-256 `9f56e397112922e1c58506e864c32d2178328288dbe0fe63163538d5e23ceb63`).
+
+## Key definitions — never infer or expand
+
+Use [claims/axiom_registry.yaml](claims/axiom_registry.yaml) (SHA-256 `4cb54266a5ca93475ce14babac0be2f2a0b23ebcf65fe50686e8c26451cb4669`) and [docs/AXIOM_REFERENCE.md](docs/AXIOM_REFERENCE.md) (SHA-256 `78b803601945f6629816aa2715186876e0020ae67646c05b4b0e2ca44919db88`).
+hmmm: this publisher routes to native definitions; it does not reinterpret mathematical prose.
+
+## Architecture and evidence
+
+Claim scope and evidence: [claims/claim_registry.yaml](claims/claim_registry.yaml) (SHA-256 `6a743d90e5770809bba7fe60c4f23522c8f65396cd3574f3341188b75f881547`).
+Physical identifications: [claims/physical_identification_registry.json](claims/physical_identification_registry.json) (SHA-256 `95f34ed90d355916a2e86ce20b245c4e330ca18a21cac2d508e58a35d649731a`).
+Reproduction: [REPRODUCE.md](REPRODUCE.md) (SHA-256 `e8a4046b0ea8051d8b811b80fd2a20e5a6df49d7298da7fc59cf9a0e5acc510f`).
+
+## Agent usage rules
+
+Follow [AGENTS.md](AGENTS.md) (SHA-256 `ab655e08fa5b7d492291404da7f401475074093be79fdbe7dd451655cde91072`).
+Metadata scope and regeneration: [docs/MSDMD.md](docs/MSDMD.md) (SHA-256 `e742d875f05bcfe3ea8f76af400d35ef1ed04ee120b950ec72827bd1f897bc28`).
+The collection records source declarations and syntax, not a formal or empirical verification result.

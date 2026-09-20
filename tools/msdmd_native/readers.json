@@ -1,0 +1,127 @@
+{
+  "schema": "oph.msdmd.readers/v1",
+  "readers": [
+    {
+      "id": "python",
+      "version": "1.0.0",
+      "convention": "CPython 3.12 AST + tokenize",
+      "authority": "PEP 257; Python 3.12 language reference",
+      "support": "partial",
+      "features": "Definitions, docstrings, imports and enclosing conditions; raw spans preserve annotations/defaults/decorators.",
+      "limits": "No runtime imports, decorator evaluation, inferred capabilities, resolved dynamic exports or proof links.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "json",
+      "version": "1.0.0",
+      "convention": "RFC 8259",
+      "authority": "https://www.rfc-editor.org/rfc/rfc8259",
+      "support": "implemented-and-tested",
+      "features": "Strict JSON structure via immutable raw reference, duplicate-key rejection; OPH claim evidence uses explicit JSON Pointers.",
+      "limits": "Schema validation and remote reference resolution remain with owning OPH validators; reports stay reported.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "yaml",
+      "version": "1.0.0",
+      "convention": "YAML syntax nodes via PyYAML BaseLoader 6.0.3",
+      "authority": "https://yaml.org/spec/1.2.2/",
+      "support": "partial",
+      "features": "Scalar, sequence and mapping nodes; original raw syntax retained; no implicit scalar coercion.",
+      "limits": "Rejects aliases, custom tags, complex/duplicate keys and merges; workflow semantics are declarations only.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "lean-outline",
+      "version": "1.0.0",
+      "convention": "Lean 4 lexical outline subset",
+      "authority": "Lean/lean-toolchain (leanprover/lean4:v4.29.1); https://lean-lang.org/doc/reference/4.29.1/",
+      "support": "partial",
+      "features": "Ordinary imports and line-leading named declarations outside nested comments and quoted strings.",
+      "limits": "File-local lexical occurrences only; macros, full grammar, namespaces, elaboration and proofs unresolved.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "markdown",
+      "version": "1.0.0",
+      "convention": "ATX headings and fence suppression",
+      "authority": "https://spec.commonmark.org/0.31.2/",
+      "support": "partial",
+      "features": "Heading line addresses; whole document raw reference; source-owned instructions routed through exact references.",
+      "limits": "No prose inference, copied definitions, Setext headings or extension semantics.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "requirements",
+      "version": "1.0.0",
+      "convention": "pip requirements lines",
+      "authority": "https://pip.pypa.io/en/stable/reference/requirements-file-format/",
+      "support": "partial",
+      "features": "Noncomment dependency line addresses, with exact raw source preserving markers and directives.",
+      "limits": "No installation, marker evaluation, distribution resolution or followed include files.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "ini",
+      "version": "1.0.0",
+      "convention": "Python 3.12 configparser raw interpolation-disabled",
+      "authority": "https://docs.python.org/3.12/library/configparser.html",
+      "support": "partial",
+      "features": "Strict section syntax, duplicate rejection and immutable raw reference.",
+      "limits": "Unknown keys retained in source; application semantics and interpolation are not evaluated.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "text",
+      "version": "1.0.0",
+      "convention": "OPH named text sources v1",
+      "authority": "repository-owned LICENSE, lean-toolchain, .gitignore and .gitattributes",
+      "support": "partial",
+      "features": "UTF-8 whole-file raw references for explicitly named extensionless sources.",
+      "limits": "No inferred legal interpretation, ownership, toolchain execution or glob policy evaluation.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    },
+    {
+      "id": "python-json",
+      "version": "1.0.0",
+      "convention": "CPython 3.12 json non-finite-number extension",
+      "authority": "code/particles/flavor/run_k1_carrier_readout_survey.py; https://docs.python.org/3.12/library/json.html#infinite-and-nan-number-values",
+      "support": "implemented-and-tested",
+      "features": "Explicit policy-selected dialect; non-finite token occurrences and JSON Pointers retained without value coercion; duplicate keys rejected.",
+      "limits": "Not RFC-8259 JSON; non-finite tokens are not measurements; only the explicitly named source selects this reader.",
+      "implementation": "tools/msdmd_native/readers.py",
+      "fixtures": "tools/test_msdmd_native.py",
+      "fixture_command": "python -m unittest discover -s tools -p test_msdmd_native.py"
+    }
+  ],
+  "detection": "Python/Lean/Markdown/INI by exact suffix; JSON by suffix or JSON document start in YAML; YAML otherwise; known requirements and text basenames; unknown suffixes unsupported. Reader mismatch on a required source fails.",
+  "precedence": "No universal native/block overwrite. Scopes remain distinct. Duplicate JSON/YAML keys and file/block IDs fail. Cross-file CHECKS links must be path-qualified. CODEOWNERS is not interpreted; review ownership stays hmmm.",
+  "source_preservation": "Every record inherits source repository, SHA-256 and Git blob plus reader/version/config identity. Child facts carry exact AST spans, line addresses or structural pointers. Raw sources preserve nesting, types, repeated/unknown fields and original syntax; normalized outlines are explicitly lossy.",
+  "standing": "Declarations and syntactically-observed facts only. Claim evidence is declared; reports remain source reports. Reader fixture support does not assert that source behaviors or proofs were verified in the current collection run.",
+  "safety": "No application imports, eval, plugin loading, object constructors, command execution or network/reference expansion. Git-index inventory is the only subprocess read. No arbitrary source values or parser error excerpts are published.",
+  "resources": "16 MiB maximum parse size per file; YAML nesting maximum 100, aliases rejected; Python recursion failures and invalid encodings produce required diagnostics. Binaries and unknown conventions stay visible.",
+  "dependencies": {
+    "python": "3.12",
+    "PyYAML": "6.0.3",
+    "canonical_supplemental_parser": "skill-lib@dd5027d99516831c0dcb83a176a67140d3819b66",
+    "jsonschema": "4.26.0 (validates the local collection schema only; never evaluates native input schemas)"
+  },
+  "supplemental_scope": "Python COMMENT tokens only, parsed by unchanged canonical parser. Other language block readers are unsupported. No source strings or Markdown code examples are parsed as declarations.",
+  "ratios": "Canonical named Python seals required only for adapter source and witnesses. Existing scientific file adoption stays visible. The canonical computer is not reimplemented."
+}
