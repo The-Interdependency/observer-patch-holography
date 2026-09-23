@@ -1,4 +1,4 @@
-# ratios: loc_comments=237:73 imports_exports=14:16 calls_definitions=170:15
+# ratios: loc_comments=248:73 imports_exports=14:16 calls_definitions=177:15
 # === CHECKS ===
 # id: native_only
 #   proves: tools/msdmd_native/collection.py#CONTRACTS/qualified_source_identity, tools/msdmd_native/collection.py#CONTRACTS/honest_required_coverage
@@ -86,7 +86,7 @@ from jsonschema import ValidationError
 from msdmd_native.blocks import address, ratio_status, reconcile, supplemental
 from msdmd_native.collection import collect, module_plan, registry_relations
 from msdmd_native.inventory import digest, encode, inventory, safe_path, source_key
-from msdmd_native.publication import accept, check_outputs, collection_bytes, write_outputs
+from msdmd_native.publication import render, accept, check_outputs, collection_bytes, write_outputs
 from msdmd_native.readers import detect, read_native, strict_json
 
 CASE = unittest.TestCase()
@@ -197,6 +197,11 @@ def check_scope_and_conflict() -> None:
         else:
             mutated["tests.py"][0]["fields"]["call" if mutation == "call" else "proves"] = {"phantom": "missing.py#CONTRACTS/nope", "bare": "same", "call": "self::absent"}[mutation]
         CASE.assertTrue(reconcile("example/r", rows, mutated)[1], mutation)
+    retired = deepcopy(contract)
+    retired["fields"]["deprecated"] = "retired without replacement"
+    _, diagnostics = reconcile("example/r", rows, {"a.py": [retired]})
+    CASE.assertEqual([d["kind"] for d in diagnostics], ["deprecated"])
+    CASE.assertFalse(any(d["required"] for d in diagnostics))
     for mutation in ({"required_parameters": 1}, {"conditions": [{"kind": "If"}]}):
         bad_rows = deepcopy(rows)
         bad_rows[-1]["metadata"]["symbols"][0].update(mutation)
@@ -245,7 +250,10 @@ def check_freshness() -> None:
         first = collect(root, policy)
         CASE.assertEqual(collection_bytes(first), collection_bytes(collect(root, policy)))
         outputs = {"generated.json": collection_bytes(first)}
+        stale_temp = root / "generated.json.msdmd-tmp"
+        stale_temp.write_bytes(b"interrupted or foreign data")
         write_outputs(root, outputs)
+        CASE.assertEqual(stale_temp.read_bytes(), b"interrupted or foreign data")
         CASE.assertEqual(check_outputs(root, outputs), [])
         (root / "generated.json").write_text("tamper")
         CASE.assertEqual(check_outputs(root, outputs), ["generated.json"])
@@ -301,6 +309,9 @@ def check_native_views() -> None:
     CASE.assertEqual(outline["imports"][0]["modules"], ["Mathlib"])
     md = read_native("markdown", b"# Real\n```python\n# Fake\n```\n## Next\n")
     CASE.assertEqual(md["headings"], [{"line": 1, "level": 1}, {"line": 5, "level": 2}])
+    for marker in ("```", "~~~"):
+        text = f"# Real\n{marker}python\n{marker}not-a-close\n## Still code\n{marker}   \n## Next\n"
+        CASE.assertEqual(read_native("markdown", text.encode())["headings"], [{"line": 1, "level": 1}, {"line": 6, "level": 2}])
     imports = read_native("python", b"if flag:\n    import optional as alias\ntry:\n    from . import x\nexcept ImportError:\n    pass\n")["imports"]
     CASE.assertEqual(imports[0]["conditions"][0]["kind"], "If")
     CASE.assertEqual(imports[1]["level"], 1)
@@ -346,4 +357,4 @@ class NativeAcceptance(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# ratios: loc_comments=237:73 imports_exports=14:16 calls_definitions=170:15
+# ratios: loc_comments=248:73 imports_exports=14:16 calls_definitions=177:15

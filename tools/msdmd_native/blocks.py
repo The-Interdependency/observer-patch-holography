@@ -1,4 +1,4 @@
-# ratios: loc_comments=98:2 imports_exports=9:4 calls_definitions=46:4
+# ratios: loc_comments=101:2 imports_exports=9:4 calls_definitions=47:4
 """Use the exact canonical parser on real comments, with scoped identities."""
 from __future__ import annotations
 
@@ -66,7 +66,10 @@ def reconcile(repository: str, rows: list[dict], entries: dict[str, list[dict]])
                 continue
             declarations[key] = address(repository, by_path[path], block + "/" + fields["id"])
             if block == "CONTRACTS":
-                contracts[key] = False
+                contracts[key] = "deprecated" in fields
+                if "deprecated" in fields:
+                    diagnostics.append({"path": path, "kind": "deprecated", "reason": "retired source obligation: " + str(fields["deprecated"]), "required": False})
+                    continue
                 if not fields.get("given") or not fields.get("then") or "call" in fields:
                     diagnostics.append({"path": path, "kind": "invalid", "reason": "invalid source obligation", "required": True})
             if block == "CHECKS":
@@ -109,4 +112,4 @@ def ratio_status(data: bytes, required: bool) -> dict:
         valid = valid and [e["value"] for e in entries if e["id"] == name] == [value, value]
     return {"status": "verified" if valid else "invalid", "required": required,
             "method": "skill-lib/ratios/ratios_check.py named-form computers"}
-# ratios: loc_comments=98:2 imports_exports=9:4 calls_definitions=46:4
+# ratios: loc_comments=101:2 imports_exports=9:4 calls_definitions=47:4

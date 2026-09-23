@@ -1,8 +1,10 @@
-# ratios: loc_comments=52:69 imports_exports=6:5 calls_definitions=41:6
+# ratios: loc_comments=59:69 imports_exports=8:5 calls_definitions=44:6
 """Generate downstream views exclusively from the versioned collection."""
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -59,7 +61,12 @@ export interface NativeCollection {
 export function defineMsdmdCollection(value: unknown): NativeCollection {
   if (!value || typeof value !== "object" ||
       !("schema" in value) || value.schema !== "oph.msdmd.native/v1" ||
-      !("sources" in value) || !Array.isArray(value.sources)) {
+      !("repository" in value) || typeof value.repository !== "string" || !value.repository ||
+      !("source_revision" in value) || typeof value.source_revision !== "string" || !/^[a-f0-9]{64}$/.test(value.source_revision) ||
+      !("sources" in value) || !Array.isArray(value.sources) ||
+      !("relations" in value) || !Array.isArray(value.relations) ||
+      !("diagnostics" in value) || !Array.isArray(value.diagnostics) ||
+      !("coverage" in value) || !value.coverage || typeof value.coverage !== "object" || Array.isArray(value.coverage)) {
     throw new Error("Incompatible collection: oph.msdmd.native/v1 required");
   }
   return value as NativeCollection;
@@ -128,15 +135,15 @@ def write_outputs(root: Path, outputs: dict[str, bytes]) -> None:
         for path, data in outputs.items():
             target = safe_path(root, path)
             target.parent.mkdir(parents=True, exist_ok=True)
-            temporary = target.with_name(target.name + ".msdmd-tmp")
-            if temporary.is_symlink():
-                raise ValueError("unsafe temporary output")
-            with temporary.open("xb") as stream:
-                stream.write(data)
+            # Unique exclusive names make interrupted prior runs harmless.
+            descriptor, name = tempfile.mkstemp(prefix=target.name + ".msdmd-tmp-", dir=target.parent)
+            temporary = Path(name)
             staged.append((temporary, target))
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
         for temporary, target in staged:
             temporary.replace(target)
     finally:
         for temporary, _ in staged:
             temporary.unlink(missing_ok=True)
-# ratios: loc_comments=52:69 imports_exports=6:5 calls_definitions=41:6
+# ratios: loc_comments=59:69 imports_exports=8:5 calls_definitions=44:6

@@ -1,7 +1,7 @@
 # Native MSDMD in OPH
 
 The fork consumes `The-Interdependency/skill-lib` at
-`dd5027d99516831c0dcb83a176a67140d3819b66`. Its native-first MSDMD contract
+`6c74efbb1d5bd02e13ff227ee9a66a49fe03086a`. Its native-first MSDMD contract
 supersedes compulsory copies of native metadata into comment blocks. The
 canonical reference collector remains block-only. This repository owns a
 separate, explicitly versioned native adapter; the canonical parser is vendored

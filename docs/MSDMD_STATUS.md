@@ -2,7 +2,7 @@
 
 Generated from the single native collection. Edit owning sources, then regenerate.
 
-Profile: `native-source-inventory-v1`. Input revision: `sha256:e59eb1190768f28338616250f67e5bb6cae67ea943feadf543f5ed8f4e66ef6a`.
+Profile: `native-source-inventory-v1`. Input revision: `sha256:20b8a91b99ba32c0a18f26a9a9b88cf92dfb1269c6dbff9233875f38929216b0`.
 
 | Measure | Result |
 | --- | ---: |

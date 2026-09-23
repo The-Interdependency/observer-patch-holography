@@ -21,8 +21,8 @@ def main() -> int:
     mode.add_argument("--check", action="store_true", help="fail on required gaps or any stale generated output")
     mode.add_argument("--write", action="store_true", help="write validated derived outputs, with receipt last")
     args = parser.parse_args()
-    if sys.version_info[:2] != (3, 12):
-        parser.error("the declared native profile requires Python 3.12")
+    if sys.version_info[:3] != (3, 12, 14):
+        parser.error("the declared native profile requires Python 3.12.14")
     if version("PyYAML") != "6.0.3" or version("jsonschema") != "4.26.0":
         parser.error("native profile requires PyYAML==6.0.3 and jsonschema==4.26.0")
     root = args.root.resolve()
