@@ -2,13 +2,13 @@
 
 Generated from the single native collection. Edit owning sources, then regenerate.
 
-Profile: `native-source-inventory-v1`. Input revision: `sha256:20b8a91b99ba32c0a18f26a9a9b88cf92dfb1269c6dbff9233875f38929216b0`.
+Profile: `native-source-inventory-v1`. Input revision: `sha256:71af97dfd98b6ac8c79e2a082ca6dee07beb11d55533c407dbf4872991507ec3`.
 
 | Measure | Result |
 | --- | ---: |
-| Inventoried paths | 3530 |
+| Inventoried paths | 3532 |
 | Information: excluded | 40 |
-| Information: provided | 3204 |
+| Information: provided | 3206 |
 | Information: unsupported | 286 |
 | Files with supplemental blocks | 2 |
 | Required failures | 0 |

@@ -1,4 +1,4 @@
-# ratios: loc_comments=248:73 imports_exports=14:16 calls_definitions=177:15
+# ratios: loc_comments=210:214 imports_exports=14:19 calls_definitions=234:18
 # === CHECKS ===
 # id: native_only
 #   proves: tools/msdmd_native/collection.py#CONTRACTS/qualified_source_identity, tools/msdmd_native/collection.py#CONTRACTS/honest_required_coverage
@@ -30,6 +30,21 @@
 #   call: self::check_evidence_standing
 #   mutates: none
 #   cleanup: none
+# id: evidence_shape
+#   proves: tools/msdmd_native/collection.py#CONTRACTS/accountable_evidence, tools/msdmd_native/collection.py#CONTRACTS/honest_required_coverage
+#   call: self::check_evidence_shape
+#   mutates: filesystem
+#   cleanup: tempdir_teardown
+# id: vendor_provenance
+#   proves: tools/msdmd_native/collection.py#CONTRACTS/qualified_source_identity, tools/msdmd_native/collection.py#CONTRACTS/honest_required_coverage
+#   call: self::check_vendor_provenance
+#   mutates: filesystem
+#   cleanup: tempdir_teardown
+# id: typescript_import
+#   proves: tools/msdmd_native/collection.py#CONTRACTS/reproducible_publication
+#   call: self::check_typescript_import
+#   mutates: filesystem
+#   cleanup: tempdir_teardown
 # id: file_boundaries
 #   proves: tools/msdmd_native/collection.py#CONTRACTS/qualified_source_identity, tools/msdmd_native/collection.py#CONTRACTS/inert_native_reading
 #   call: self::check_file_boundaries
@@ -70,6 +85,8 @@
 
 The top-level no-argument CHECKS are run by unittest through static methods.
 Collection only resolves them; it never imports or executes inspected tests.
+Install the consumer-test compiler with
+``npm ci --ignore-scripts --prefix tools/msdmd_native`` before unittest discovery.
 """
 from __future__ import annotations
 
@@ -86,18 +103,23 @@ from jsonschema import ValidationError
 from msdmd_native.blocks import address, ratio_status, reconcile, supplemental
 from msdmd_native.collection import collect, module_plan, registry_relations
 from msdmd_native.inventory import digest, encode, inventory, safe_path, source_key
-from msdmd_native.publication import render, accept, check_outputs, collection_bytes, write_outputs
+from msdmd_native.publication import COLLECTION, ENTRY, render, accept, check_outputs, collection_bytes, write_outputs
 from msdmd_native.readers import detect, read_native, strict_json
 
 CASE = unittest.TestCase()
 REPO = Path(__file__).resolve().parents[1]
+FIXTURE_PIN = "1" * 40
 
 
 def fixture(root: Path, sources: dict[str, bytes]) -> dict:
     subprocess.run(["git", "init", "-q", str(root)], check=True)
     sources = dict(sources)
-    sources[".agents/skills/SOURCE.json"] = encode({"files_sha256": {}})
-    sources["tools/msdmd_native/readers.json"] = encode({"schema": "oph.msdmd.readers/v1", "readers": []})
+    sources.setdefault(".agents/skills/SOURCE.json", encode({"schema": "oph.msdmd.skill-source/v1",
+                       "repository": "The-Interdependency/skill-lib", "commit": FIXTURE_PIN, "files_sha256": {}}))
+    sources.setdefault(".agents/skills/README.md", f"Source commit: `{FIXTURE_PIN}`\n".encode())
+    sources.setdefault("docs/MSDMD.md", f"Source commit: `{FIXTURE_PIN}`\n".encode())
+    sources.setdefault("tools/msdmd_native/readers.json", encode({"schema": "oph.msdmd.readers/v1", "readers": [],
+                       "dependencies": {"canonical_supplemental_parser": "skill-lib@" + FIXTURE_PIN}}))
     for name, data in sources.items():
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -220,6 +242,90 @@ def check_evidence_standing() -> None:
     CASE.assertNotIn("verified", report)
     value["claims"].append(value["claims"][0])
     CASE.assertTrue(registry_relations("r", row, value, {})[1])
+
+
+def check_evidence_shape() -> None:
+    invalid = ({"claim_id": "C"},) + tuple({"claim_id": "C", "evidence": value} for value in
+               ("", "receipt.json", {}, {"receipt.json": True}, None, 7, False,
+                ["receipt.json", 7], [None], [["receipt.json"]], [{"path": "receipt.json"}]))
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        policy = fixture(root, {"claims/claim_registry.yaml": b'{"claims":[]}', "receipt.json": b"{}"})
+        registry = root / "claims/claim_registry.yaml"
+        for claim in invalid:
+            with CASE.subTest(claim=claim):
+                registry.write_bytes(encode({"claims": [claim]}))
+                result = collect(root, policy)
+                CASE.assertEqual(result["coverage"]["required_failures"], 1)
+                CASE.assertEqual(result["relations"], [])
+                CASE.assertEqual(result["diagnostics"], [{"path": "claims/claim_registry.yaml", "kind": "invalid",
+                                 "reason": "/claims/0/evidence must be an array of strings", "required": True}])
+                CASE.assertEqual(next(row for row in result["sources"] if row["path"] == registry.relative_to(root).as_posix())["status"], "invalid")
+        for claim, expected in (({"claim_id": "C", "evidence": []}, 0),
+                                ({"claim_id": "C", "evidence": ["receipt.json", "missing.json"]}, 2)):
+            with CASE.subTest(claim=claim):
+                registry.write_bytes(encode({"claims": [claim]}))
+                result = collect(root, policy)
+                CASE.assertEqual(result["coverage"]["required_failures"], 0)
+                CASE.assertEqual(len(result["relations"]), expected)
+                if expected:
+                    CASE.assertEqual([r["source_pointer"] for r in result["relations"]], ["/claims/0/evidence/0", "/claims/0/evidence/1"])
+                    CASE.assertEqual([r["resolution"] for r in result["relations"]], ["tracked-source", "unresolved-native-reference"])
+
+
+def check_vendor_provenance() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        policy = fixture(root, {})
+        CASE.assertEqual(collect(root, policy)["coverage"]["required_failures"], 0)
+        for path in (".agents/skills/README.md", "docs/MSDMD.md", "tools/msdmd_native/readers.json"):
+            with CASE.subTest(path=path):
+                target = root / path
+                original = target.read_bytes()
+                target.write_bytes(original.replace(FIXTURE_PIN.encode(), b"2" * 40))
+                result = collect(root, policy)
+                CASE.assertEqual(result["coverage"]["required_failures"], 1)
+                CASE.assertEqual(result["diagnostics"], [{"path": path, "kind": "conflict",
+                                 "reason": "canonical source commit differs from SOURCE.json", "required": True}])
+                target.write_bytes(original)
+        manifest = root / ".agents/skills/SOURCE.json"
+        value = json.loads(manifest.read_text())
+        value["commit"] = "main"
+        manifest.write_bytes(encode(value))
+        CASE.assertEqual(collect(root, policy)["coverage"]["required_failures"], 1)
+
+
+def check_typescript_import() -> None:
+    """Compile the rendered public module and import it with its real JSON payload."""
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        references = ("README.md", "claims/axiom_registry.yaml", "docs/AXIOM_REFERENCE.md",
+                      "claims/claim_registry.yaml", "claims/physical_identification_registry.json", "REPRODUCE.md", "AGENTS.md")
+        policy = fixture(root, {path: b'{"claims":[]}' for path in references})
+        result = collect(root, policy)
+        outputs = render(result)
+        write_outputs(root, {path: outputs[path] for path in (COLLECTION, ENTRY)})
+        compiler = REPO / "tools/msdmd_native/node_modules/typescript/bin/tsc"
+        CASE.assertTrue(compiler.is_file(), "Install the compiler: npm ci --ignore-scripts --prefix tools/msdmd_native")
+        built = subprocess.run(["node", str(compiler), ENTRY, "--outDir", "compiled", "--module", "commonjs",
+                                "--target", "es2022", "--resolveJsonModule", "--esModuleInterop", "--strict"],
+                               cwd=root, capture_output=True, text=True)
+        CASE.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+        script = '''const assert = require("node:assert/strict");
+const {collection, default: exported, defineMsdmdCollection} = require("./compiled/observer-patch-holography_msdmd.js");
+const data = require("./observer-patch-holography_msdmd.json");
+assert.equal(collection, exported);
+assert.deepEqual(collection, data);
+assert.equal(collection.source_revision, process.argv[1]);
+for (const source_revision of ["a".repeat(64), "sha256:", "sha256:" + "a".repeat(63),
+  "sha256:" + "a".repeat(65), "sha256:" + "G".repeat(64), "sha256:" + "A".repeat(64),
+  "sha1:" + "a".repeat(64), null, 42]) {
+  assert.throws(() => defineMsdmdCollection({...data, source_revision}), /Incompatible collection/);
+}
+assert.throws(() => defineMsdmdCollection({...data, schema: "legacy"}), /Incompatible collection/);
+'''
+        imported = subprocess.run(["node", "-e", script, result["source_revision"]], cwd=root, capture_output=True, text=True)
+        CASE.assertEqual(imported.returncode, 0, imported.stdout + imported.stderr)
 
 
 def check_file_boundaries() -> None:
@@ -346,6 +452,9 @@ class NativeAcceptance(unittest.TestCase):
     test_bad_formats = staticmethod(check_bad_formats)
     test_scope_and_conflict = staticmethod(check_scope_and_conflict)
     test_evidence_standing = staticmethod(check_evidence_standing)
+    test_evidence_shape = staticmethod(check_evidence_shape)
+    test_vendor_provenance = staticmethod(check_vendor_provenance)
+    test_typescript_import = staticmethod(check_typescript_import)
     test_file_boundaries = staticmethod(check_file_boundaries)
     test_freshness = staticmethod(check_freshness)
     test_required_scope = staticmethod(check_required_scope)
@@ -357,4 +466,4 @@ class NativeAcceptance(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# ratios: loc_comments=248:73 imports_exports=14:16 calls_definitions=177:15
+# ratios: loc_comments=210:214 imports_exports=14:19 calls_definitions=234:18

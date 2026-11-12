@@ -1,4 +1,4 @@
-# ratios: loc_comments=160:25 imports_exports=11:5 calls_definitions=67:5
+# ratios: loc_comments=188:26 imports_exports=12:5 calls_definitions=82:5
 # === CONTRACTS ===
 # id: inert_native_reading
 #   given: tracked source contains executable expressions or misleading examples
@@ -30,6 +30,7 @@ import fnmatch
 from importlib.metadata import version
 from pathlib import Path
 import platform
+import re
 
 import yaml
 
@@ -45,10 +46,17 @@ def problem(path: str, kind: str, reason: str, required: bool = True) -> dict:
 
 
 def verify_vendor(payloads: dict[str, bytes]) -> list[dict]:
+    """Check pinned bytes and every published source pin against SOURCE.json."""
     name = ".agents/skills/SOURCE.json"
     if name not in payloads:
         return [problem(name, "missing", "exact canonical skill source manifest is required")]
-    manifest = strict_json(payloads[name].decode())
+    try:
+        manifest = strict_json(payloads[name].decode())
+        if (not isinstance(manifest, dict) or not isinstance(manifest.get("files_sha256"), dict)
+                or not isinstance(manifest.get("commit"), str) or not re.fullmatch(r"[a-f0-9]{40}", manifest["commit"])):
+            raise ValueError("invalid source manifest")
+    except (ValueError, UnicodeError):
+        return [problem(name, "invalid", "canonical source manifest requires an exact commit and file digests")]
     diagnostics = []
     for relative, expected in manifest["files_sha256"].items():
         path = ".agents/skills/" + relative
@@ -58,6 +66,21 @@ def verify_vendor(payloads: dict[str, bytes]) -> list[dict]:
     for path in payloads:
         if path.startswith(".agents/skills/") and path not in allowed:
             diagnostics.append(problem(path, "conflict", "unaccounted vendored input"))
+    for path in (".agents/skills/README.md", "docs/MSDMD.md", "tools/msdmd_native/readers.json"):
+        if path not in payloads:
+            diagnostics.append(problem(path, "missing", "canonical source provenance is required"))
+            continue
+        try:
+            text = payloads[path].decode()
+            if path.endswith(".json"):
+                reader = strict_json(text)
+                matches = reader["dependencies"]["canonical_supplemental_parser"] == "skill-lib@" + manifest["commit"]
+            else:
+                matches = re.findall(r"^Source commit: `([a-f0-9]{40})`$", text, re.MULTILINE) == [manifest["commit"]]
+        except (ValueError, UnicodeError, KeyError, TypeError):
+            matches = False
+        if not matches:
+            diagnostics.append(problem(path, "conflict", "canonical source commit differs from SOURCE.json"))
     return diagnostics
 
 
@@ -78,9 +101,13 @@ def registry_relations(repository: str, row: dict, value: object, paths: dict) -
             diagnostics.append(problem(row["path"], "conflict", "duplicate native claim_id"))
         ids.add(native_id)
         pointer = f"/claims/{index}"
-        for position, evidence in enumerate(claim.get("evidence", [])):
+        evidence_items = claim.get("evidence")
+        if not isinstance(evidence_items, list) or not all(isinstance(item, str) for item in evidence_items):
+            diagnostics.append(problem(row["path"], "invalid", pointer + "/evidence must be an array of strings"))
+            continue
+        for position, evidence in enumerate(evidence_items):
             # External anchors and decorated path expressions remain visible unresolved.
-            target = paths.get(evidence) if isinstance(evidence, str) else None
+            target = paths.get(evidence)
             relations.append({"from": address(repository, row, pointer),
                               "to": address(repository, target, "") if target and "sha256" in target else None,
                               "kind": "declares_evidence", "standing": "declared",
@@ -162,6 +189,8 @@ def collect(root: Path, policy: dict) -> dict:
             new_relations, new_diagnostics = registry_relations(policy["repository"], row, value, paths)
             relations.extend(new_relations)
             diagnostics.extend(new_diagnostics)
+            if any(item["kind"] == "invalid" for item in new_diagnostics):
+                row.update(status="invalid", reason="invalid native claim registry")
         except (ValueError, SyntaxError, UnicodeError, RecursionError, yaml.YAMLError, configparser.Error) as error:
             row.update(status="invalid", reason=type(error).__name__)
             diagnostics.append(problem(path, "invalid", "reader rejected source; source content withheld from diagnostic"))
@@ -198,4 +227,4 @@ def collect(root: Path, policy: dict) -> dict:
             "behavior_verification": "not performed by metadata collection",
         },
     }
-# ratios: loc_comments=160:25 imports_exports=11:5 calls_definitions=67:5
+# ratios: loc_comments=188:26 imports_exports=12:5 calls_definitions=82:5

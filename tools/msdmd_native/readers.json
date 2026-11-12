@@ -119,7 +119,7 @@
   "dependencies": {
     "python": "3.12",
     "PyYAML": "6.0.3",
-    "canonical_supplemental_parser": "skill-lib@dd5027d99516831c0dcb83a176a67140d3819b66",
+    "canonical_supplemental_parser": "skill-lib@6c74efbb1d5bd02e13ff227ee9a66a49fe03086a",
     "jsonschema": "4.26.0 (validates the local collection schema only; never evaluates native input schemas)"
   },
   "supplemental_scope": "Python COMMENT tokens only, parsed by unchanged canonical parser. Other language block readers are unsupported. No source strings or Markdown code examples are parsed as declarations.",

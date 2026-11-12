@@ -1,7 +1,9 @@
 # Native MSDMD in OPH
 
-The fork consumes `The-Interdependency/skill-lib` at
-`6c74efbb1d5bd02e13ff227ee9a66a49fe03086a`. Its native-first MSDMD contract
+Source commit: `6c74efbb1d5bd02e13ff227ee9a66a49fe03086a`
+
+The fork consumes `The-Interdependency/skill-lib` at this exact source commit.
+Its native-first MSDMD contract
 supersedes compulsory copies of native metadata into comment blocks. The
 canonical reference collector remains block-only. This repository owns a
 separate, explicitly versioned native adapter; the canonical parser is vendored
@@ -14,9 +16,12 @@ appears in the inventory, including documents, binaries, vendored skills, and
 generated outputs. Current source bytes are hashed without executing them.
 Generated outputs are excluded from their own input digest and validated by
 the freshness receipt. Vendor copies are excluded from OPH's adoption counts
-but verified against their exact source manifest.
+but verified against their exact source manifest. The source pins in this
+document, the vendored README, and the reader manifest must agree with
+`.agents/skills/SOURCE.json`; contradictory provenance fails collection.
 
 ```sh
+npm ci --ignore-scripts --prefix tools/msdmd_native
 python -m unittest discover -s tools -p test_msdmd_native.py
 python tools/collect_msdmd.py --write
 python tools/collect_msdmd.py --check
@@ -24,7 +29,10 @@ python tools/collect_msdmd.py --check
 
 Python 3.12.14, `PyYAML==6.0.3`, and `jsonschema==4.26.0` are the recorded
 adapter runtime. It reuses the repository's existing dependency pins.
-No Lean toolchain, network access,
+The acceptance suite also uses Node 24.22.1 and locked TypeScript 5.8.3 to compile
+and import the generated public module with its JSON payload, and to reject
+malformed source revisions. Install these test dependencies once; collection
+itself remains Python-only. After installation, no Lean toolchain, network access,
 credential, scientific module import, or scientific simulation is needed.
 The same commands run on a VM and in GitHub Actions.
 
@@ -68,7 +76,10 @@ This is a declared profile, not a claim of complete semantic coverage.
 
 OPH claim-to-evidence links mean **declared evidence**. The native status of a
 claim or receipt is retained through its source pointer; collection never
-promotes it to independent verification. Python tests are syntactically observed
+promotes it to independent verification. Each claim's required `evidence` value must
+be an array of strings; malformed shapes produce required invalid-source
+diagnostics without publishing character, object-key, or partial-array links.
+Python tests are syntactically observed
 test candidates until executed by a separate test runner. A Lean theorem
 declaration is not a successful Lean build.
 

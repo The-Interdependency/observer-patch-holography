@@ -62,7 +62,7 @@ export function defineMsdmdCollection(value: unknown): NativeCollection {
   if (!value || typeof value !== "object" ||
       !("schema" in value) || value.schema !== "oph.msdmd.native/v1" ||
       !("repository" in value) || typeof value.repository !== "string" || !value.repository ||
-      !("source_revision" in value) || typeof value.source_revision !== "string" || !/^[a-f0-9]{64}$/.test(value.source_revision) ||
+      !("source_revision" in value) || typeof value.source_revision !== "string" || !/^sha256:[a-f0-9]{64}$/.test(value.source_revision) ||
       !("sources" in value) || !Array.isArray(value.sources) ||
       !("relations" in value) || !Array.isArray(value.relations) ||
       !("diagnostics" in value) || !Array.isArray(value.diagnostics) ||

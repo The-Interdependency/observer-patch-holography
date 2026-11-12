@@ -31,6 +31,7 @@ After editing or adding tracked sources:
 
 ```sh
 git add <intended-source-paths>
+npm ci --ignore-scripts --prefix tools/msdmd_native
 python -m unittest discover -s tools -p test_msdmd_native.py
 python tools/collect_msdmd.py --write
 python tools/collect_msdmd.py --check
@@ -40,6 +41,8 @@ Stage the generated outputs too. The collector reads current bytes at indexed
 paths; it never silently picks up untracked files. `--check` is read-only and
 rejects stale outputs. Exact Git blobs and SHA-256 input identities make this
 work locally, on a VM, and in CI without relying on workflow timestamps.
+The acceptance suite requires Node 24.22.1 and the locked TypeScript compiler
+to exercise the generated module's import; the collector itself uses Python.
 
 Unknown information remains `hmmm` with its reason. The metadata gate covers
 the declared native profile, not universal documentation completeness or a full

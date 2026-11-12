@@ -19,6 +19,6 @@ Reproduction: [REPRODUCE.md](REPRODUCE.md) (SHA-256 `e8a4046b0ea8051d8b811b80fd2
 
 ## Agent usage rules
 
-Follow [AGENTS.md](AGENTS.md) (SHA-256 `ab655e08fa5b7d492291404da7f401475074093be79fdbe7dd451655cde91072`).
-Metadata scope and regeneration: [docs/MSDMD.md](docs/MSDMD.md) (SHA-256 `6f257e8ab1a89772500ed5ad3ad7676b5df60f23968b72181102e98aa63c0f09`).
+Follow [AGENTS.md](AGENTS.md) (SHA-256 `63aa25cc5261ddbd861a249bdb636d61ed0275bec3ce59e34ae75994d1308cf3`).
+Metadata scope and regeneration: [docs/MSDMD.md](docs/MSDMD.md) (SHA-256 `d09de59905213feacfb0c1109f7cc4c4bce3ca5e726b1b6b7b2b9a55cb251d18`).
 The collection records source declarations and syntax, not a formal or empirical verification result.
