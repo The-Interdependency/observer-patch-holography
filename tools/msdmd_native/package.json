@@ -1,0 +1,8 @@
+{
+  "name": "oph-msdmd-consumer-tests",
+  "private": true,
+  "description": "TypeScript compiler for the native collection import regression; install with npm ci --ignore-scripts --prefix tools/msdmd_native",
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

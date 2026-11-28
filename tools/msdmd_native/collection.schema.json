@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/The-Interdependency/observer-patch-holography/oph.msdmd.native.v1",
+  "title": "OPH native MSDMD collection v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "repository",
+    "profile",
+    "source_revision",
+    "policy_sha256",
+    "runtime",
+    "identity_rule",
+    "extraction_rule",
+    "reader_manifest",
+    "sources",
+    "relations",
+    "diagnostics",
+    "coverage"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "repository": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "identity_rule": {
+      "type": "string"
+    },
+    "extraction_rule": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "oph.msdmd.native/v1"
+    },
+    "source_revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "policy_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "python_grammar",
+        "python_version",
+        "python_implementation",
+        "pyyaml",
+        "jsonschema"
+      ],
+      "properties": {
+        "python_grammar": {
+          "type": "string"
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "python_implementation": {
+          "type": "string"
+        },
+        "pyyaml": {
+          "type": "string"
+        },
+        "jsonschema": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reader_manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "readers"
+      ],
+      "additionalProperties": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "kind",
+          "standing"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "declares_evidence",
+              "claims_proves"
+            ]
+          },
+          "standing": {
+            "const": "declared"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "kind",
+          "reason",
+          "required"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "denominator",
+        "paths",
+        "information",
+        "reader_support",
+        "block_adoption",
+        "ratio_adoption",
+        "required_failures",
+        "optional_unknowns",
+        "unresolved_native_relations",
+        "behavior_verification"
+      ],
+      "properties": {
+        "denominator": {
+          "type": "string"
+        },
+        "behavior_verification": {
+          "const": "not performed by metadata collection"
+        },
+        "paths": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "block_adoption": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optional_unknowns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved_native_relations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "information": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "reader_support": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "ratio_adoption": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "path",
+        "mode",
+        "status"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "provided",
+            "excluded",
+            "unsupported",
+            "invalid",
+            "unreadable"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "git_blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reader": {
+          "type": "string"
+        },
+        "standing": {
+          "enum": [
+            "declared",
+            "syntactically-observed",
+            "derived",
+            "reported"
+          ]
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "raw_reference": {
+          "type": "object",
+          "required": [
+            "git_blob",
+            "pointer"
+          ]
+        },
+        "supplemental": {
+          "type": "array"
+        },
+        "ratios": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "provided"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sha256",
+              "git_blob",
+              "size",
+              "reader",
+              "metadata",
+              "raw_reference",
+              "standing",
+              "source_authority"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
