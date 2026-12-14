@@ -1,5 +1,0 @@
-{
-  "schema": "oph.yang_mills.collar_gap_certificate.v1",
-  "scope": "physical_source_receipt",
-  "claim_boundary": "Intentional fail-closed placeholder: populate quotient-first gauge collar types, source kernels, rate floors, refinement closure, zero-mode handling, and independent transfer data before certification."
-}

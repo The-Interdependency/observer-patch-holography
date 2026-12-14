@@ -1,5 +1,0 @@
-numpy
-pytest
-pyyaml
-scipy
-jsonschema>=4.18
